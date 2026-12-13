@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HookForge 钩子工坊 — 60 秒双语短视频脚本生成器</title>
+<style>
+:root{--bg:#0f1f1a;--card:#ffffff;--ink:#17231e;--muted:#5b6b62;--accent:#c0392b;--accent2:#1e7a4f;--line:#e3eae5}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+header{max-width:880px;margin:0 auto;padding:40px 20px 8px;color:#fff}
+header h1{margin:0 0 8px;font-size:34px}
+header p{margin:0;color:#cfe3d8;line-height:1.6}
+main{max-width:880px;margin:0 auto;padding:20px}
+.card{background:var(--card);border-radius:16px;padding:22px;margin-bottom:18px;box-shadow:0 8px 30px rgba(0,0,0,.18)}
+label{display:block;font-weight:600;margin:14px 0 6px}
+label:first-child{margin-top:0}
+input[type=text],select,textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.presets{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+.presets button{border:1px solid var(--line);background:#f4f8f5;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:13px}
+.go{margin-top:18px;width:100%;padding:14px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
+.go:hover{background:#a93226}
+h2{margin:0 0 10px;font-size:19px}
+.hook{border-left:4px solid var(--accent2);background:#f4f8f5;border-radius:8px;padding:12px 14px;margin:10px 0;line-height:1.65}
+.hook.en{font-weight:700}
+.hook.zh{color:var(--muted)}
+table{width:100%;border-collapse:collapse;line-height:1.6;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);white-space:nowrap}
+.copy{margin-top:14px;padding:10px 18px;border:1px solid var(--accent2);color:var(--accent2);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
+.empty{color:var(--muted)}
+footer{max-width:880px;margin:0 auto;padding:0 20px 36px;color:#9db8aa;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+<h1>🎄 HookForge 钩子工坊</h1>
+<p>输入一个选题，生成 3 个中英双语开头钩子 + 一份 60 秒分镜脚本。专为好奇心科普和 3–6 岁英语启蒙短视频设计。</p>
+</header>
+<main>
+<section class="card">
+<label for="topic">选题</label>
+<input id="topic" type="text" placeholder="例如：一杯奶茶到底赚多少钱" value="一杯奶茶到底赚多少钱">
+<div class="presets">
+<button data-t="一杯奶茶到底赚多少钱" data-a="curiosity">🧋 奶茶赚多少钱</button>
+<button data-t="刷牙为什么要刷两分钟" data-a="kids">🪥 刷牙两分钟</button>
+<button data-t="爆米花笔为什么加热会膨胀" data-a="curiosity">🍿 爆米花笔</button>
+<button data-t="圣诞老人一晚要送多少礼物" data-a="curiosity">🎅 圣诞老人送多少礼物</button>
+</div>
+<div class="row">
+<div>
+<label for="audience">受众</label>
+<select id="audience">
+<option value="curiosity">好奇心科普（全年龄）</option>
+<option value="kids">英语启蒙（3–6 岁）</option>
+</select>
+</div>
+<div>
+<label for="fact">一个你已确认的事实（可选，防编造）</label>
+<input id="fact" type="text" placeholder="例如：杯子+吸管成本约 1 元">
+</div>
+</div>
+<button class="go" id="generate">生成钩子 + 60 秒脚本</button>
+</section>
+
+<section class="card" id="out">
+<h2>生成结果</h2>
+<p class="empty">点上面的按钮，这里会出现 3 个钩子和一份可直接照着拍/生成的 60 秒脚本。</p>
+</section>
+</main>
+<footer>HookForge MVP · Merry Shipmas Open Build 草稿 · 纯前端模板生成，不调用任何 API，不收集数据。数字类结论请以你填入的已确认事实为准，脚本中标 [待核实] 的位置不要直接发布。</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
+$('topic').value = b.dataset.t; $('audience').value = b.dataset.a; generate();
+});
+
+function hooks(topic, audience){
+if(audience === 'kids') return [
+{en:`Stop! Can you say it with me? ${topicEn(topic)}!`, zh:`停！跟我一起说——${topic}！`},
+{en:`One, two, three… let's find out together!`, zh:`一、二、三……我们一起找答案！`},
+{en:`Uh-oh! What happens if we forget?`, zh:`哎呀！如果忘记了会发生什么？`}
+];
+return [
+{en:`You won't believe the real answer to: ${topicEn(topic)}`, zh:`${topic}？答案和你想的完全不一样。`},
+{en:`I checked the numbers. The result surprised me.`, zh:`我把账算了一遍，结果吓了我一跳。`},
+{en:`Wait for the last 5 seconds — that's where it flips.`, zh:`看到最后 5 秒，反转在那里。`}
+];
+}
+function topicEn(t){
+const map = {'一杯奶茶到底赚多少钱':'how much money does one cup of milk tea really make',
+'刷牙为什么要刷两分钟':'brush, brush, brush your teeth',
+'爆米花笔为什么加热会膨胀':'why does a popcorn pen puff up when heated',
+'圣诞老人一晚要送多少礼物':'how many gifts does Santa deliver in one night'};
+return map[t] || t;
+}
+function script(topic, audience, fact){
+const f = fact? fact: '[待核实：填入一个你已确认的事实/数字]';
+if(audience === 'kids') return [
+['0–3s 钩子','大特写 + 停顿',`Stop! Can you say it with me?（停！跟我一起说）`],
+['3–15s 引入','主角出场，提出问题',`Today we learn: ${topic}。跟读两遍，慢速。`],
+['15–40s 演示','动作示范 + 关键词字幕',`边做边说关键词，每个词停顿 1 秒让孩子跟读。事实点：${f}`],
+['40–55s 互动','提问留白 3 秒',`Your turn! 你来试试——（留白，配鼓励音效）`],
+['55–60s 收尾','挥手 + 下集预告',`Great job! 明天见，See you tomorrow!`]
+];
+return [
+['0–3s 钩子','结果先行大特写',`${topic}？先给你看结果——（画面给最反直觉的一帧）`],
+['3–12s 设问','抛出常见误解',`大多数人以为……但把账算清楚完全不是这么回事。`],
+['12–38s 拆解','逐项拆成本/原理，数字上屏',`一项一项拆：${f}；其余数字标 [待核实] 后再发布。`],
+['38–52s 反转','对比画面',`所以真正的关键不在你以为的地方，而在这里——`],
+['52–60s 收尾','结论 + 评论区提问',`你猜对了吗？评论区告诉我你平时花多少钱。`]
+];
+}
+function generate(){
+const topic = $('topic').value.trim() || '一个你好奇的问题';
+const audience = $('audience').value;
+const fact = $('fact').value.trim();
+const hs = hooks(topic, audience), rows = script(topic, audience, fact);
+const text = `\n钩子：\n` + hs.map((h,i)=>`${i+1}. ${h.en}\n ${h.zh}`).join('\n')
++ `\n\n60 秒脚本：\n` + rows.map(r=>`${r[0]}｜${r[1]}｜${r[2]}`).join('\n');
+$('out').innerHTML = '<h2>3 个开头钩子</h2>'
++ hs.map(h=>`<div class="hook"><div class="en">${h.en}</div><div class="zh">${h.zh}</div></div>`).join('')
++ '<h2 style="margin-top:20px">60 秒分镜脚本</h2><table><tr><th>时间</th><th>画面</th><th>台词/旁白</th></tr>'
++ rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
++ `</table><button class="copy" id="copyBtn">复制全部文本</button>`;
+$('copyBtn').onclick = async e => {
+try{ await navigator.clipboard.writeText(text); e.target.textContent='已复制 ✓';}
+catch(_){ e.target.textContent='复制失败，请手动选中';}
+};
+}
+$('generate').onclick = generate;
+generate();
+</script>
+</body>
+</html>
