@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HookForge 钩子工坊 — 60 秒双语短视频脚本生成器</title>
+<title>HookForge — Bilingual 60-Second Short-Video Script Generator 双语短视频脚本生成器</title>
 <style>
 :root{--bg:#0f1f1a;--card:#ffffff;--ink:#17231e;--muted:#5b6b62;--accent:#c0392b;--accent2:#1e7a4f;--line:#e3eae5}
 *{box-sizing:border-box}
@@ -37,43 +37,44 @@ footer{max-width:880px;margin:0 auto;padding:0 20px 36px;color:#9db8aa;font-size
 <body>
 <header>
 <h1>🎄 HookForge 钩子工坊</h1>
-<p>输入一个选题，生成 3 个中英双语开头钩子 + 一份 60 秒分镜脚本。专为好奇心科普和 3–6 岁英语启蒙短视频设计。</p>
+<p>Turn one topic into 3 bilingual opening hooks + a ready-to-shoot 60-second storyboard. Built for curiosity explainers and ages 3-6 English-learning shorts.<br>输入一个选题，生成 3 个中英双语开头钩子 + 一份 60 秒分镜脚本。</p>
 </header>
 <main>
 <section class="card">
-<label for="topic">选题</label>
-<input id="topic" type="text" placeholder="例如：一杯奶茶到底赚多少钱" value="一杯奶茶到底赚多少钱">
+<label for="topic">Topic / 选题</label>
+<input id="topic" type="text" placeholder="e.g. How much money does one cup of milk tea really make? / 例如：一杯奶茶到底赚多少钱" value="一杯奶茶到底赚多少钱">
 <div class="presets">
-<button data-t="一杯奶茶到底赚多少钱" data-a="curiosity">🧋 奶茶赚多少钱</button>
-<button data-t="刷牙为什么要刷两分钟" data-a="kids">🪥 刷牙两分钟</button>
-<button data-t="爆米花笔为什么加热会膨胀" data-a="curiosity">🍿 爆米花笔</button>
-<button data-t="圣诞老人一晚要送多少礼物" data-a="curiosity">🎅 圣诞老人送多少礼物</button>
+<button data-t="一杯奶茶到底赚多少钱" data-a="curiosity">🧋 Milk-tea money 奶茶赚多少钱</button>
+<button data-t="刷牙为什么要刷两分钟" data-a="kids">🪥 Brush 2 minutes 刷牙两分钟</button>
+<button data-t="爆米花笔为什么加热会膨胀" data-a="curiosity">🍿 Popcorn pen 爆米花笔</button>
+<button data-t="圣诞老人一晚要送多少礼物" data-a="curiosity">🎅 Santa gift count 圣诞老人送多少礼物</button>
 </div>
 <div class="row">
 <div>
-<label for="audience">受众</label>
+<label for="audience">Audience / 受众</label>
 <select id="audience">
-<option value="curiosity">好奇心科普（全年龄）</option>
-<option value="kids">英语启蒙（3–6 岁）</option>
+<option value="curiosity">Curiosity explainer (all ages) / 好奇心科普（全年龄）</option>
+<option value="kids">Kids English (ages 3-6) / 英语启蒙（3–6 岁）</option>
 </select>
 </div>
 <div>
-<label for="fact">一个你已确认的事实（可选，防编造）</label>
-<input id="fact" type="text" placeholder="例如：杯子+吸管成本约 1 元">
+<label for="fact">One fact you have verified (optional, prevents made-up numbers) / 一个你已确认的事实（可选）</label>
+<input id="fact" type="text" placeholder="e.g. cup + straw cost about 1 yuan / 例如：杯子+吸管成本约 1 元">
 </div>
 </div>
-<button class="go" id="generate">生成钩子 + 60 秒脚本</button>
+<button class="go" id="generate">Generate hooks + 60s script / 生成钩子 + 60 秒脚本</button>
 </section>
 
 <section class="card" id="out">
-<h2>生成结果</h2>
-<p class="empty">点上面的按钮，这里会出现 3 个钩子和一份可直接照着拍/生成的 60 秒脚本。</p>
+<h2>Your script / 生成结果</h2>
+<p class="empty">Pick a preset above or type your own topic, then hit Generate. / 选一个预设或输入选题，点生成即可。</p>
 </section>
 </main>
-<footer>HookForge MVP · Merry Shipmas Open Build 草稿 · 纯前端模板生成，不调用任何 API，不收集数据。数字类结论请以你填入的已确认事实为准，脚本中标 [待核实] 的位置不要直接发布。</footer>
+<footer>HookForge v1 · Merry Shipmas Open Build · Runs entirely in your browser, no API, no account, no data collection. Numbers only come from facts you enter; anything marked [待核实 / to verify] must be checked before publishing. 纯前端模板生成，不收集数据。</footer>
 
 <script>
 const $ = id => document.getElementById(id);
+const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
 $('topic').value = b.dataset.t; $('audience').value = b.dataset.a; generate();
 });
@@ -98,7 +99,7 @@ const map = {'一杯奶茶到底赚多少钱':'how much money does one cup of mi
 return map[t] || t;
 }
 function script(topic, audience, fact){
-const f = fact? fact: '[待核实：填入一个你已确认的事实/数字]';
+const f = fact? fact: '[待核实 / to verify: add one fact or number you have confirmed]';
 if(audience === 'kids') return [
 ['0–3s 钩子','大特写 + 停顿',`Stop! Can you say it with me?（停！跟我一起说）`],
 ['3–15s 引入','主角出场，提出问题',`Today we learn: ${topic}。跟读两遍，慢速。`],
@@ -121,14 +122,14 @@ const fact = $('fact').value.trim();
 const hs = hooks(topic, audience), rows = script(topic, audience, fact);
 const text = `\n钩子：\n` + hs.map((h,i)=>`${i+1}. ${h.en}\n ${h.zh}`).join('\n')
 + `\n\n60 秒脚本：\n` + rows.map(r=>`${r[0]}｜${r[1]}｜${r[2]}`).join('\n');
-$('out').innerHTML = '<h2>3 个开头钩子</h2>'
-+ hs.map(h=>`<div class="hook"><div class="en">${h.en}</div><div class="zh">${h.zh}</div></div>`).join('')
-+ '<h2 style="margin-top:20px">60 秒分镜脚本</h2><table><tr><th>时间</th><th>画面</th><th>台词/旁白</th></tr>'
-+ rows.map(r=>`<tr><th>${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')
-+ `</table><button class="copy" id="copyBtn">复制全部文本</button>`;
+$('out').innerHTML = '<h2>3 opening hooks / 3 个开头钩子</h2>'
++ hs.map(h=>`<div class="hook"><div class="en">${esc(h.en)}</div><div class="zh">${esc(h.zh)}</div></div>`).join('')
++ '<h2 style="margin-top:20px">60-second storyboard / 60 秒分镜脚本</h2><table><tr><th>Time 时间</th><th>Visual 画面</th><th>Line 台词/旁白</th></tr>'
++ rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')
++ `</table><button class="copy" id="copyBtn">Copy all / 复制全部文本</button><p class="empty" style="margin-top:12px">Trying HookForge for Merry Shipmas? Tell me what worked and where you got stuck, your feedback shapes v2. 试玩反馈会直接用来改下一版。</p>`;
 $('copyBtn').onclick = async e => {
-try{ await navigator.clipboard.writeText(text); e.target.textContent='已复制 ✓';}
-catch(_){ e.target.textContent='复制失败，请手动选中';}
+try{ await navigator.clipboard.writeText(text); e.target.textContent='Copied ✓ 已复制';}
+catch(_){ e.target.textContent='Copy failed, select manually / 复制失败，请手动选中';}
 };
 }
 $('generate').onclick = generate;
