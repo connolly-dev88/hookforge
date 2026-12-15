@@ -31,6 +31,11 @@ th,td{border-bottom:1px solid var(--line);padding:9px 8px;text-align:left;vertic
 th{color:var(--muted);white-space:nowrap}
 .copy{margin-top:14px;padding:10px 18px;border:1px solid var(--accent2);color:var(--accent2);background:#fff;border-radius:10px;font-weight:700;cursor:pointer}
 .empty{color:var(--muted)}
+.verify{background:#fde68a;color:#92400e;padding:0 5px;border-radius:4px;font-weight:700}
+.warn{background:#fff7e0;border:1px solid #f0c94a;color:#7a5b00;border-radius:10px;padding:11px 14px;margin:14px 0;line-height:1.6;font-weight:600}
+.links{margin:10px 0;line-height:2}
+.links a{color:var(--accent2);font-weight:700;text-decoration:none;margin-right:16px}
+.links a:hover{text-decoration:underline}
 footer{max-width:880px;margin:0 auto;padding:0 20px 36px;color:#9db8aa;font-size:13px;line-height:1.7}
 </style>
 </head>
@@ -70,11 +75,12 @@ footer{max-width:880px;margin:0 auto;padding:0 20px 36px;color:#9db8aa;font-size
 <p class="empty">Pick a preset above or type your own topic, then hit Generate. / 选一个预设或输入选题，点生成即可。</p>
 </section>
 </main>
-<footer>HookForge v1 · Merry Shipmas Open Build · Runs entirely in your browser, no API, no account, no data collection. Numbers only come from facts you enter; anything marked [待核实 / to verify] must be checked before publishing. 纯前端模板生成，不收集数据。</footer>
+<footer>HookForge v2 · Merry Shipmas Open Build · Runs entirely in your browser, no API, no account, no data collection. Numbers only come from facts you enter; placeholders are highlighted in yellow and must be replaced with verified facts before publishing. 纯前端模板生成，不收集数据。</footer>
 
 <script>
 const $ = id => document.getElementById(id);
 const esc = t => t.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const markVerify = t => esc(t).replace(/\[待核实[^\]]*\]/g, m => `<span class="verify">${m}</span>`);
 document.querySelectorAll('.presets button').forEach(b => b.onclick = () => {
 $('topic').value = b.dataset.t; $('audience').value = b.dataset.a; generate();
 });
@@ -115,18 +121,35 @@ return [
 ['52–60s 收尾','结论 + 评论区提问',`你猜对了吗？评论区告诉我你平时花多少钱。`]
 ];
 }
+function refLinks(topic){
+const q = encodeURIComponent(topic);
+return [
+['抖音搜同类视频', `https://www.douyin.com/search/${q}`],
+['小红书搜同类笔记', `https://www.xiaohongshu.com/search_result?keyword=${q}`],
+['YouTube Shorts', `https://www.youtube.com/results?search_query=${q}+shorts`],
+['Google 查事实数据', `https://www.google.com/search?q=${q}`]
+];
+}
 function generate(){
 const topic = $('topic').value.trim() || '一个你好奇的问题';
 const audience = $('audience').value;
 const fact = $('fact').value.trim();
 const hs = hooks(topic, audience), rows = script(topic, audience, fact);
+const links = refLinks(topic);
+const hasPlaceholder = rows.some(r => r[2].includes('[待核实'));
 const text = `\n钩子：\n` + hs.map((h,i)=>`${i+1}. ${h.en}\n ${h.zh}`).join('\n')
-+ `\n\n60 秒脚本：\n` + rows.map(r=>`${r[0]}｜${r[1]}｜${r[2]}`).join('\n');
++ `\n\n60 秒脚本：\n` + rows.map(r=>`${r[0]}｜${r[1]}｜${r[2]}`).join('\n')
++ `\n\n参考链接：\n` + links.map(l=>`${l[0]}：${l[1]}`).join('\n');
 $('out').innerHTML = '<h2>3 opening hooks / 3 个开头钩子</h2>'
 + hs.map(h=>`<div class="hook"><div class="en">${esc(h.en)}</div><div class="zh">${esc(h.zh)}</div></div>`).join('')
 + '<h2 style="margin-top:20px">60-second storyboard / 60 秒分镜脚本</h2><table><tr><th>Time 时间</th><th>Visual 画面</th><th>Line 台词/旁白</th></tr>'
-+ rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('')
-+ `</table><button class="copy" id="copyBtn">Copy all / 复制全部文本</button><p class="empty" style="margin-top:12px">Trying HookForge for Merry Shipmas? Tell me what worked and where you got stuck, your feedback shapes v2. 试玩反馈会直接用来改下一版。</p>`;
++ rows.map(r=>`<tr><th>${esc(r[0])}</th><td>${esc(r[1])}</td><td>${markVerify(r[2])}</td></tr>`).join('')
++ '</table>'
++ (hasPlaceholder ? '<p class="warn">⚠ Yellow highlights are unverified placeholders. Replace them with facts you have checked before publishing. / 黄色高亮是待核实占位符，发布前请替换成你核实过的事实，别直接抄走。</p>' : '')
++ '<h2 style="margin-top:20px">Reference links / 参考链接</h2><p class="links">'
++ links.map(l=>`<a href="${l[1]}" target="_blank" rel="noopener">${l[0]} ↗</a>`).join('')
++ '</p>'
++ `<button class="copy" id="copyBtn">Copy all / 复制全部文本</button><p class="empty" style="margin-top:12px">v2: placeholders now highlighted in yellow, reference links added, thanks to tester feedback. / v2 已按试玩反馈改：占位符黄色高亮、新增参考链接。</p>`;
 $('copyBtn').onclick = async e => {
 try{ await navigator.clipboard.writeText(text); e.target.textContent='Copied ✓ 已复制';}
 catch(_){ e.target.textContent='Copy failed, select manually / 复制失败，请手动选中';}
